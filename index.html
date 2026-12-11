@@ -185,16 +185,55 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}
 .btn:hover{transform:translateY(-2px)}.btn.p:hover{background:var(--ink);border-color:var(--ink)}
 .btn:active{transform:translateY(0)}
 .mail{margin:22px 0 0;font-size:17px}.mail a{color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:5px}.mail a:hover{color:var(--acc)}
-.cta-b .copied{min-height:20px;margin:14px 0 0;font-size:13px;color:var(--mute)}
+.form{max-width:720px;margin:0 auto;text-align:left;display:grid;gap:18px}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.fld{display:grid;gap:8px}
+.fld span,.types legend{font-size:14px;color:var(--mute)}
+.fld input,.fld textarea{width:100%;font:16px/1.5 var(--fb);color:var(--ink);background:rgb(255 255 255/.03);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:52px;transition:border-color .2s,background .2s}
+.fld textarea{resize:vertical;min-height:140px}
+.fld input:hover,.fld textarea:hover{border-color:#3a3a3e}
+.fld input:focus,.fld textarea:focus{outline:none;border-color:var(--acc);background:rgb(255 255 255/.05)}
+.fld.bad input,.fld.bad textarea{border-color:#ff6b5e}
+.types{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.types legend{padding:0;margin-bottom:10px}
+.types label{position:relative}
+.types input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.types span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;font-size:15px;white-space:nowrap;transition:border-color .2s,background .2s,color .2s}
+.types label:hover span{border-color:#3a3a3e}
+.types input:checked+span{background:var(--acc);border-color:var(--acc);color:#000}
+.types input:focus-visible+span{outline:2px solid var(--acc);outline-offset:3px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.send{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:6px}
+.btn[disabled]{opacity:.6;cursor:progress;transform:none}
+.cta-b .status{margin:0;font-size:15px;color:var(--mute);max-width:none}
+.status.ok{color:var(--acc)}.status.err{color:#ff8a80}
+.status a{color:var(--ink)}
+@media(max-width:600px){.f2{grid-template-columns:minmax(0,1fr)}.send .btn{width:100%;justify-content:center}}
+
 </style>
 <section class="band cta-b" id="contact">
   <span class="wide">New project?</span>
   <h2 class="disp">Let's make<br><u>it real</u></h2>
   <p>Got a product, a design system or a website in mind? Let's take it from the first flow to the final code.</p>
-  <div class="btns">
-    <button class="btn p" id="copy" type="button">Copy email</button>
-  </div>
-  <p class="copied" id="copied" aria-live="polite"></p>
+  <form class="form" id="form" novalidate>
+    <div class="f2">
+      <label class="fld"><span>Name</span><input name="name" autocomplete="name" required></label>
+      <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" inputmode="email" required></label>
+    </div>
+    <fieldset class="types">
+      <legend>What do you need?</legend>
+      <label><input type="checkbox" name="type" value="UX/UI design"><span>UX/UI design</span></label>
+      <label><input type="checkbox" name="type" value="Design system"><span>Design system</span></label>
+      <label><input type="checkbox" name="type" value="Website"><span>Website</span></label>
+      <label><input type="checkbox" name="type" value="Other"><span>Other</span></label>
+    </fieldset>
+    <label class="fld"><span>Tell me about the project</span><textarea name="message" rows="5" required></textarea></label>
+    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="send">
+      <button class="btn p" id="submit" type="submit">Send message</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+  </form>
 </section>
 
 <style>
@@ -275,10 +314,30 @@ const rm=matchMedia('(prefers-reduced-motion:reduce)');
 addEventListener('mousemove',e=>{if(rm.matches||!fine.matches)return;const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;plane.style.transform=`translate(calc(-46% + ${x*-40}px),calc(-50% + ${y*-30}px)) rotateX(${38-y*6}deg) rotateZ(${-20+x*4}deg) scale(1.05)`});
 
 const EMAIL='joaogouveia.work@gmail.com';
-const out=document.getElementById('copied');
-document.getElementById('copy').addEventListener('click',async()=>{
-  if(!EMAIL){out.textContent='Email not set yet: add it in the code (const EMAIL).';return}
-  try{await navigator.clipboard.writeText(EMAIL);out.textContent='Copied: '+EMAIL}catch{out.textContent=EMAIL}
+const form=document.getElementById('form'),st=document.getElementById('status'),sb=document.getElementById('submit');
+const say=(t,c)=>{st.className='status'+(c?' '+c:'');st.textContent=t};
+form.addEventListener('input',e=>{const f=e.target.closest('.fld');if(f&&e.target.checkValidity())f.classList.remove('bad')});
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  let first=null;
+  for(const el of form.querySelectorAll('[required]')){const ok=el.value.trim()&&el.checkValidity();el.closest('.fld').classList.toggle('bad',!ok);if(!ok&&!first)first=el}
+  if(first){say('Please fill in your name, a valid email and a short message.','err');first.focus();return}
+  if(form._honey.value)return;
+  const types=[...form.querySelectorAll('[name=type]:checked')].map(i=>i.value).join(', ')||'Not specified';
+  const data={name:form.name.value.trim(),email:form.email.value.trim(),project_type:types,message:form.message.value.trim(),_subject:'New project enquiry from your portfolio',_template:'table',_captcha:'false'};
+  sb.disabled=true;sb.textContent='Sending…';say('');
+  try{
+    const r=await fetch('https://formsubmit.co/ajax/'+EMAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||String(j.success)==='false')throw new Error(j.message||'send failed');
+    form.reset();sb.textContent='Sent';say('Thanks, '+data.name.split(' ')[0]+'! Your message is on its way.','ok');
+    setTimeout(()=>{sb.disabled=false;sb.textContent='Send message'},4000);
+  }catch(err){
+    sb.disabled=false;sb.textContent='Send message';
+    st.className='status err';st.textContent='';
+    st.append('The message could not be sent from here. Please email me at ');
+    const a=document.createElement('a');a.href='mailto:'+EMAIL;a.textContent=EMAIL;st.append(a,'.');
+  }
 });
 }
 </script>
