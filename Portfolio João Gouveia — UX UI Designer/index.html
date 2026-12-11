@@ -67,22 +67,25 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}
 .cue{display:flex;gap:12px;align-items:center;text-decoration:none;white-space:nowrap}
 .cue i{width:1px;height:38px;background:linear-gradient(var(--acc),transparent);animation:cue 2.2s var(--ease) infinite}
 @keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-.strip{border-block:1px solid var(--line);overflow:hidden;padding:22px 0}
-.track{display:flex;width:max-content;animation:mq 38s linear infinite}
-.track img{height:clamp(30px,5vw,64px);width:auto;max-width:none;opacity:.55;padding-right:clamp(40px,6vw,90px)}
+.strip{border-block:1px solid var(--line);overflow:hidden;padding:clamp(22px,2.8vw,36px) 0;--k:.75}
+.track{display:flex;width:max-content;animation:mq 45s linear infinite}
+.grp{display:flex;align-items:center}
+.grp img{height:calc(var(--h)*var(--k));width:auto;max-width:none;opacity:.55;margin-right:clamp(44px,5.5vw,96px);transition:opacity .25s}
+.grp img:hover{opacity:1}
 .strip:hover .track{animation-play-state:paused}
+@media(max-width:760px){.strip{--k:.55}}
 @keyframes mq{to{transform:translateX(-50%)}}
 </style>
 <header class="hero" id="top">
   <div class="wall" aria-hidden="true"><div class="plane" id="plane"></div></div>
-  <span class="tag wide"><i></i>Available for freelance</span>
+  <span class="tag wide"><i></i>Based in Lisbon</span>
   <h1 class="disp name"><span>João</span><span>Gouveia</span></h1>
   <div class="heroft">
     <p><b>UX UI Designer based in Lisbon</b> with <b>9+ years of experience</b>: 3 in graphic design and 6+ in UX/UI. I create intuitive digital experiences, bring designs to life with code, and explore tools like <span class="hl">Claude</span> and <span class="hl">Webflow</span> to build, automate and create.</p>
     <a class="cue wide" href="#work"><i></i>Selected work</a>
   </div>
-  <div class="strip" aria-label="Brands I have worked with: McDonald's, Jogos Santa Casa, Milka, NOS, Ruffles, Porto Business School, Mimosa, Trablisa Esegur and more">
-    <div class="track" aria-hidden="true"><img src="img/logos-w.png" alt=""><img src="img/logos-w.png" alt=""></div>
+  <div class="strip" aria-label="Brands I have worked with, including McDonald's, EDP, Repsol, NOS, Jogos Santa Casa, Milka, Ruffles, Porto Business School, Mimosa and Trablisa Esegur">
+    <div class="track" id="track" aria-hidden="true"></div>
   </div>
 </header>
 
@@ -186,7 +189,7 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}
 <section class="band cta-b" id="contact">
   <span class="wide">New project?</span>
   <h2 class="disp">Let's make<br><u>it real</u></h2>
-  <p>Available for freelance UX/UI, design systems and websites, from the first flow to the code.</p>
+  <p>Got a product, a design system or a website in mind? Let's take it from the first flow to the final code.</p>
   <div class="btns">
     <button class="btn p" id="copy" type="button">Copy email</button>
     <a class="btn" href="#">LinkedIn</a>
@@ -262,6 +265,9 @@ list.addEventListener('mousemove',e=>{if(!fine.matches)return;tx=e.clientX;ty=e.
 list.addEventListener('mouseover',e=>{const a=e.target.closest('a[data-i]');if(!a||!fine.matches)return;pimg.src=P[+a.dataset.i].img;if(!peek.classList.contains('on')){cx=tx=e.clientX;cy=ty=e.clientY;loop()}peek.classList.add('on')});
 list.addEventListener('mouseleave',()=>peek.classList.remove('on'));
 
+const L=[["client-01",62],["client-02",44],["client-03",37],["client-04",56],["client-05",53],["client-06",42],["client-07",50],["client-08",60],["client-09",50],["client-10",58],["client-11",54],["client-12",60]];
+const grp=`<div class="grp">${[...L,...L].map(([n,h])=>`<img src="img/${n}.png" alt="" style="--h:${h}px" loading="eager">`).join('')}</div>`;
+document.getElementById('track').innerHTML=grp+grp;
 const W=["img/mcd-mupi.jpg","img/edp-v3.jpg","img/atobe-2.jpg","img/mcd-app.jpg","img/edp-sys.jpg","img/atobe-v3.jpg","img/mcd.jpg","img/edp-page.jpg"];
 const cols=[0,1,2,3].map(c=>{const set=[0,1,2,3].map(k=>W[(c*3+k*2)%W.length]);return `<div class="col">${[...set,...set].map(src=>`<img src="${src}" alt="" loading="eager">`).join('')}</div>`});
 const plane=document.getElementById('plane');plane.innerHTML=cols.join('');
@@ -273,6 +279,22 @@ const out=document.getElementById('copied');
 document.getElementById('copy').addEventListener('click',async()=>{
   if(!EMAIL){out.textContent='Email not set yet: add it in the code (const EMAIL).';return}
   try{await navigator.clipboard.writeText(EMAIL);out.textContent='Copied: '+EMAIL}catch{out.textContent=EMAIL}
+});
+}
+</script>
+<script>
+{
+try{history.scrollRestoration='manual'}catch(e){}
+if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+const top=()=>{try{scrollTo({top:0,left:0,behavior:'instant'})}catch(e){scrollTo(0,0)}};
+top();addEventListener('pageshow',top);
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');if(!a)return;
+  const id=a.getAttribute('href').slice(1);e.preventDefault();
+  const t=id?document.getElementById(id):null;
+  const smooth=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(!t||id==='top'){scrollTo({top:0,behavior:smooth?'smooth':'auto'});return}
+  t.scrollIntoView({behavior:smooth?'smooth':'auto',block:'start'});
 });
 }
 </script>
