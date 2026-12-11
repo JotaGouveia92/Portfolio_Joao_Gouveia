@@ -174,7 +174,7 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}
 </section>
 
 <style>
-.cta-b{position:relative;overflow:clip;text-align:center;border-top:1px solid var(--line);isolation:isolate}
+.cta-b{position:relative;overflow:clip;text-align:center;padding-bottom:clamp(28px,3.5vw,48px);border-top:1px solid var(--line);isolation:isolate}
 .cta-b::before{content:"";position:absolute;left:50%;top:55%;width:min(90vw,900px);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgb(197 225 102/.16),transparent 62%);z-index:-1}
 .cta-b .wide{color:var(--mute);display:block;margin-bottom:22px}
 .cta-b h2{font-size:clamp(50px,11vw,180px)}.cta-b h2 u{text-decoration:none;color:var(--acc)}
@@ -185,7 +185,7 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}
 .btn:hover{transform:translateY(-2px)}.btn.p:hover{background:var(--ink);border-color:var(--ink)}
 .btn:active{transform:translateY(0)}
 .mail{margin:22px 0 0;font-size:17px}.mail a{color:var(--ink);text-decoration-color:var(--acc);text-underline-offset:5px}.mail a:hover{color:var(--acc)}
-.copied{min-height:20px;margin-top:14px;font-size:13px;color:var(--mute)}
+.cta-b .copied{min-height:20px;margin:14px 0 0;font-size:13px;color:var(--mute)}
 </style>
 <section class="band cta-b" id="contact">
   <span class="wide">New project?</span>
