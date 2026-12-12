@@ -97,6 +97,9 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}
 .row{border-bottom:1px solid var(--line)}
 .row a{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:20px;align-items:center;padding:clamp(22px,2.8vw,36px) 4px;text-decoration:none;transition:padding .35s var(--ease),color .25s}
 .row h3{margin:0;font-family:var(--fd);font-stretch:125%;font-weight:700;text-transform:uppercase;font-size:clamp(22px,3.4vw,50px);line-height:1;letter-spacing:.01em}
+.row .ttl{display:grid;gap:10px}
+.row .cl{font-size:11px;letter-spacing:.28em;color:var(--mute);transition:color .25s}
+.row a:hover .cl{color:var(--ink)}
 .row .cat{color:var(--mute);font-size:15px}
 .row .go{font-family:var(--fd);font-stretch:125%;letter-spacing:.2em;font-size:12px;color:var(--mute);white-space:nowrap;text-transform:uppercase}
 .row a:hover,.row a:focus-visible{padding-inline:24px 4px;color:var(--acc)}
@@ -253,23 +256,23 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}
 <script>
 {
 const P=[
- {id:"mcdonalds",t:"Mood de Mac",client:"McDonald's Portugal",c:"AI campaign · SmartWebView, MUPI, Landing Page",line:"AI campaign · SmartWebView, MUPI, Landing Page",img:"img/mcd.jpg",
+ {id:"mcdonalds",t:"Mood de Mac",label:"McDonald's",client:"McDonald's Portugal",c:"AI campaign · SmartWebView, MUPI, Landing Page",line:"AI campaign · SmartWebView, MUPI, Landing Page",img:"img/mcd.jpg",
   alt:"Mood for Mac case board: app screens with face scan, results and in-restaurant kiosk",
   meta:[["Client","McDonald's Portugal"],["Role","UX/UI Designer"],["Duration","1 month"],["Team","Creative, Developers, PM"],["Deliverables","SmartWebView, MUPI Digital and Landing Page"]],
   ch:"McDonald's wanted a campaign that felt entertaining rather than promotional: an AI tool that detects your mood from a face scan and rewards Gen Z users with discounts, to boost app engagement and reward redemptions.",
   stats:[["+761k","Unique users"],["+62k","Participations"],["+30k","Coupons redeemed"],["+22k","MyM members used at least one reward"],["+7k","Face scans"],["+123%","Increase in MyM registrations"]]},
- {id:"edp",t:"Crisis hub",client:"EDP",c:"Dashboard · Crisis Design System",line:"Dashboard · Crisis Design System",img:"img/edp-v3.jpg",
+ {id:"edp",t:"Crisis hub",label:"EDP",client:"EDP",c:"Dashboard · Crisis Design System",line:"Dashboard · Crisis Design System",img:"img/edp-v3.jpg",
   alt:"EDP crisis hub on desktop and mobile with live grid restoration updates",
   meta:[["Client","EDP"],["Role","UX/UI Designer"],["Duration","1 month"],["Team","Creative, Developers, PM"],["Deliverables","Dashboard"]],
   ch:"A crisis hub with live updates, FAQs, regional impacts and emergency contacts, all in one trusted place. A design system that doesn't shout: reduced palette, type that fills the frame, messages of five words or fewer. Built once, deployed in minutes."},
- {id:"atobe",t:"A-to-Be",client:"Brisa Group",c:"Website · CMS · Design System",line:"Website · CMS · Design System",img:"img/atobe-v3.jpg",
+ {id:"atobe",t:"A-to-Be",label:"Brisa Group",client:"Brisa Group",c:"Website · CMS · Design System",line:"Website · CMS · Design System",img:"img/atobe-v3.jpg",
   alt:"A-to-Be website homepage and solutions page",
   meta:[["Client","A-to-Be by Brisa Group"],["Role","UX/UI Designer"],["Duration","2 months"],["Team","UX UI Designer, Developers, PM"],["Deliverables","Website"]],
   ch:"Design and develop a CMS-powered website on Umbraco and uSkinned: a more engaging visual experience, simpler content management, and a lightweight design system for consistency and scale."}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const list=document.getElementById('list');
-list.innerHTML=P.map((p,i)=>`<li class="row"><a href="#${p.id}" data-i="${i}"><h3>${esc(p.t)}</h3><span class="cat">${esc(p.line||(p.client+" · "+p.c))}</span><span class="go">View ↓</span></a></li>`).join('');
+list.innerHTML=P.map((p,i)=>`<li class="row"><a href="#${p.id}" data-i="${i}"><span class="ttl"><span class="cl wide">${esc(p.label)}</span><h3>${esc(p.t)}</h3></span><span class="cat">${esc(p.line||(p.client+" · "+p.c))}</span><span class="go">View ↓</span></a></li>`).join('');
 document.getElementById('cases').innerHTML=P.map((p,i)=>`
 <section class="band case" id="${p.id}"><div class="wrap">
  <div class="case-top"><h2 class="disp">${esc(p.t)}</h2><span class="wide">${String(i+1).padStart(2,'0')} / ${String(P.length).padStart(2,'0')}</span></div>
